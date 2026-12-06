@@ -1,0 +1,23 @@
+# Секреты
+.env
+
+# Окружение и кэши
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Данные и логи
+*.db
+*.db-journal
+logs/
+
+.DS_Store
+
+# Личные файлы, не часть бота
+.claude/
+portfolio-*.html
+portfolio-site/
+resume-hh.md
+webapp.zip

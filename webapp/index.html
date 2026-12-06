@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d17">
+  <title>Калькулятор · WEB IN ACTION</title>
+  <!-- SDK Telegram: даёт window.Telegram.WebApp (тема, MainButton, sendData) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <!-- Вкладки: расчёт и кейсы. Переключение — в app.js (showTab) -->
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button class="tab" type="button" role="tab" id="tab-calc" aria-selected="true" aria-controls="view-calc">🧮 Расчёт</button>
+      <button class="tab" type="button" role="tab" id="tab-cases" aria-selected="false" aria-controls="view-cases">🗂 Кейсы</button>
+    </nav>
+
+    <div id="view-calc" role="tabpanel" aria-labelledby="tab-calc">
+      <header class="hero">
+        <p class="eyebrow">WEB IN ACTION · калькулятор</p>
+        <h1>Сколько стоит <span>ваш&nbsp;проект?</span></h1>
+        <p class="lead">Три шага — и вы увидите вилку цены и срок. Без «ну, это от задачи зависит».</p>
+      </header>
+
+      <section class="block">
+        <h2><span class="num">1</span>Что делаем?</h2>
+        <div class="types" id="types" role="radiogroup" aria-label="Тип проекта"></div>
+      </section>
+
+      <section class="block" id="options-block" hidden>
+        <h2><span class="num">2</span>Что добавить?</h2>
+        <p class="hint">Можно ничего не выбирать — базовая версия уже рабочая.</p>
+        <div class="options" id="options"></div>
+      </section>
+
+      <section class="block" id="urgency-block" hidden>
+        <h2><span class="num">3</span>Сроки</h2>
+        <div class="segmented" id="urgency" role="radiogroup" aria-label="Сроки"></div>
+      </section>
+
+      <section class="result" id="result" hidden aria-live="polite">
+        <p class="result-label">Ориентировочно</p>
+        <p class="price" id="price">—</p>
+        <p class="weeks" id="weeks">—</p>
+        <ul class="breakdown" id="breakdown"></ul>
+        <p class="note">Точную цену назовём после короткого созвона.</p>
+      </section>
+
+      <section class="block" id="contact-block" hidden>
+        <h2><span class="num">4</span>Куда прислать расчёт?</h2>
+        <label class="field">
+          <span>Имя</span>
+          <input id="name" autocomplete="name" maxlength="50" placeholder="Как к вам обращаться">
+        </label>
+        <label class="field">
+          <span>Телефон, email или @username</span>
+          <input id="contact" maxlength="100" placeholder="+7 900 123-45-67">
+        </label>
+        <label class="field">
+          <span>Комментарий <em>необязательно</em></span>
+          <textarea id="comment" rows="3" maxlength="500" placeholder="Пара слов о задаче"></textarea>
+        </label>
+        <p class="error" id="error" role="alert"></p>
+        <!-- В Telegram вместо этой кнопки работает нативная MainButton внизу экрана -->
+        <button class="send" id="send" type="button" hidden>Отправить расчёт</button>
+        <p class="demo" id="demo" hidden></p>
+      </section>
+    </div>
+
+    <div id="view-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
+      <header class="hero">
+        <p class="eyebrow">WEB IN ACTION · кейсы</p>
+        <h1>Что мы <span>уже&nbsp;сделали</span></h1>
+        <p class="lead">Не «красивые картинки», а продукты, которые решают задачу. Листайте — и жмите «Хочу так же».</p>
+      </header>
+      <div class="cases" id="cases"></div>
+    </div>
+  </main>
+
+  <!-- Просмотр скриншота на весь экран -->
+  <div class="viewer" id="viewer" hidden>
+    <img id="viewer-img" alt="">
+    <button class="viewer-close" id="viewer-close" type="button" aria-label="Закрыть">✕</button>
+  </div>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+  <script src="cases.js"></script>
+</body>
+</html>

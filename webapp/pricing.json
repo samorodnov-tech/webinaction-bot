@@ -1,0 +1,70 @@
+{
+  "_comment": "Цены калькулятора. Этот файл читают и Mini App (webapp/calc.js), и бот (utils/calculator.py). Цены в рублях, сроки в неделях.",
+  "round_to": 5000,
+  "types": {
+    "landing": {
+      "label": "Лендинг",
+      "emoji": "🌐",
+      "lead_type": "site",
+      "price": [25000, 45000],
+      "weeks": [1, 2],
+      "options": ["design", "texts", "seo", "crm", "multilang", "ai"]
+    },
+    "site": {
+      "label": "Сайт компании",
+      "emoji": "🏢",
+      "lead_type": "site",
+      "price": [50000, 100000],
+      "weeks": [2, 4],
+      "options": ["design", "cms", "texts", "seo", "crm", "multilang", "ai"]
+    },
+    "shop": {
+      "label": "Интернет-магазин",
+      "emoji": "🛒",
+      "lead_type": "site",
+      "price": [90000, 180000],
+      "weeks": [4, 6],
+      "options": ["design", "cms", "payments", "crm", "account", "seo", "multilang"]
+    },
+    "bot": {
+      "label": "Telegram-бот",
+      "emoji": "🤖",
+      "lead_type": "bot",
+      "price": [15000, 30000],
+      "weeks": [1, 2],
+      "options": ["payments", "crm", "miniapp", "ai", "multilang"]
+    },
+    "webapp": {
+      "label": "Веб-приложение",
+      "emoji": "📱",
+      "lead_type": "app",
+      "price": [120000, 300000],
+      "weeks": [6, 12],
+      "options": ["design", "payments", "crm", "account", "ai", "multilang"]
+    },
+    "automation": {
+      "label": "Автоматизация",
+      "emoji": "⚙️",
+      "lead_type": "automation",
+      "price": [20000, 80000],
+      "weeks": [1, 4],
+      "options": ["crm", "ai", "miniapp"]
+    }
+  },
+  "options": {
+    "design": {"label": "Уникальный дизайн", "price": [10000, 25000], "weeks": 1},
+    "cms": {"label": "Админка для правок", "price": [10000, 25000], "weeks": 1},
+    "texts": {"label": "Тексты под ключ", "price": [5000, 15000], "weeks": 1},
+    "seo": {"label": "SEO-настройка", "price": [5000, 15000], "weeks": 0},
+    "payments": {"label": "Онлайн-оплата", "price": [10000, 20000], "weeks": 1},
+    "crm": {"label": "Интеграция с CRM", "price": [10000, 30000], "weeks": 1},
+    "account": {"label": "Личный кабинет", "price": [25000, 60000], "weeks": 2},
+    "multilang": {"label": "Несколько языков", "price": [5000, 20000], "weeks": 1},
+    "miniapp": {"label": "Mini App в Telegram", "price": [20000, 40000], "weeks": 2},
+    "ai": {"label": "ИИ-ассистент", "price": [15000, 40000], "weeks": 1}
+  },
+  "urgency": {
+    "normal": {"label": "Как обычно", "hint": "без доплат", "multiplier": 1, "weeks_factor": 1},
+    "fast": {"label": "Срочно", "hint": "+30% к цене, быстрее на треть", "multiplier": 1.3, "weeks_factor": 0.7}
+  }
+}
