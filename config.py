@@ -20,6 +20,8 @@ class Config:
     admin_id: int
     db_path: Path
     webapp_url: str = ""  # https-адрес Mini App; пусто — кнопки калькулятора нет
+    crm_url: str = ""  # адрес API CRM студии; пусто — заявки в CRM не отправляются
+    crm_api_key: str = ""  # ключ приёма заявок CRM (LEADS_API_KEY на стороне CRM)
 
 
 def load_config() -> Config:
@@ -43,6 +45,18 @@ def load_config() -> Config:
     if webapp_url and not webapp_url.startswith("https://"):
         raise ConfigError("WEBAPP_URL должен начинаться с https:// — Telegram не открывает http.")
 
+    crm_url = os.getenv("CRM_URL", "").strip()
+    crm_api_key = os.getenv("CRM_API_KEY", "").strip()
+    if crm_url and not crm_url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+        raise ConfigError("CRM_URL должен начинаться с https:// (http — только для localhost).")
+    if bool(crm_url) != bool(crm_api_key):
+        raise ConfigError("Для отправки заявок в CRM нужны оба значения: CRM_URL и CRM_API_KEY.")
+
     return Config(
-        bot_token=token, admin_id=int(admin_raw), db_path=db_path, webapp_url=webapp_url
+        bot_token=token,
+        admin_id=int(admin_raw),
+        db_path=db_path,
+        webapp_url=webapp_url,
+        crm_url=crm_url,
+        crm_api_key=crm_api_key,
     )

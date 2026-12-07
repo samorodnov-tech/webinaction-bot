@@ -21,6 +21,7 @@ from handlers.lead_form import STEP_STATES, next_index, previous_index
 from keyboards.callbacks import LeadCb, MenuCb
 from states import LeadForm
 from utils.broadcast import broadcast
+from utils.crm import CrmClient
 
 ADMIN_ID = 999
 
@@ -28,6 +29,17 @@ ADMIN_ID = 999
 def env_dp_bot(session):
     return session.dp, session.bot
 USER = {"id": 100, "is_bot": False, "first_name": "Никита", "username": "nikita_dev"}
+
+
+class RecordingCrm(CrmClient):
+    """CRM без сети: просто запоминает, что бот попытался отправить."""
+
+    def __init__(self):
+        super().__init__("https://crm.test", "key")
+        self.sent = []
+
+    def submit(self, payload):
+        self.sent.append(payload)
 
 
 class FakeSession(BaseSession):
@@ -76,7 +88,9 @@ class FakeSession(BaseSession):
 async def env(db):
     session = FakeSession()
     bot = Bot("42:TEST", session=session)
-    dp = create_dispatcher(db, Config(bot_token="42:TEST", admin_id=ADMIN_ID, db_path=db.path))
+    session.crm = RecordingCrm()
+    config = Config(bot_token="42:TEST", admin_id=ADMIN_ID, db_path=db.path)
+    dp = create_dispatcher(db, config, session.crm)
     session.dp, session.bot = dp, bot
     counter = itertools.count(1)
 
@@ -159,9 +173,21 @@ async def test_full_lead_scenario(env, db, caplog):
     assert "Новая заявка #1" in admin_msgs[0] and "Никита" in admin_msgs[0]
     assert "30–80 тыс. ₽" in admin_msgs[0]
     assert "Спасибо" in session.sent_texts(100)[-1]
+    assert session.crm.sent == [
+        {
+            "telegramUserId": "100",
+            "username": "nikita_dev",
+            "name": "Никита",
+            "service": "BOT",
+            "description": "Нужен бот для записи клиентов в салон",
+            "contact": "+79001234567",
+            "budget": "30–80 тыс. ₽",
+        }
+    ]
 
     await press(LeadCb(action="send"))  # повторное нажатие — дубля нет
     assert len(await db.get_last_leads()) == 1
+    assert len(session.crm.sent) == 1
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
 
 
@@ -262,6 +288,9 @@ async def test_calculator_webapp_data_creates_lead(env, db):
     assert len(leads) == 1 and leads[0]["project_type"] == "bot"
     assert "25 000 ₽" in leads[0]["description"]  # цену посчитал бот, а не клиент
     assert any("Новая заявка #1" in t for t in session.sent_texts(ADMIN_ID))
+    [crm_lead] = session.crm.sent
+    assert crm_lead["service"] == "BOT" and crm_lead["contact"] == "@nikita_dev"
+    assert "budget" not in crm_lead  # в калькуляторе бюджета нет, есть расчёт в описании
     assert "Расчёт у нас" in session.sent_texts(100)[-1]
 
 

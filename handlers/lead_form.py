@@ -27,6 +27,7 @@ from database import Database
 from keyboards import inline as kb
 from keyboards.callbacks import LeadCb, MenuCb
 from states import LeadForm
+from utils.crm import CrmClient, build_lead_payload
 from utils.formatting import admin_lead_message, lead_summary, project_type_label
 from utils.messaging import remove_keyboard
 from utils.validators import (
@@ -248,7 +249,12 @@ async def use_username(callback: CallbackQuery, state: FSMContext) -> None:
 # ── Подтверждение и отправка ─────────────────────────────────────
 @router.callback_query(LeadForm.confirm, LeadCb.filter(F.action == "send"))
 async def send_lead(
-    callback: CallbackQuery, state: FSMContext, db: Database, bot: Bot, config: Config
+    callback: CallbackQuery,
+    state: FSMContext,
+    db: Database,
+    bot: Bot,
+    config: Config,
+    crm: CrmClient,
 ) -> None:
     data = await state.get_data()
     # Сбрасываем состояние сразу: повторное нажатие «Отправить» не создаст дубль
@@ -267,6 +273,17 @@ async def send_lead(
         contact=data["contact"],
     )
     logger.info("Новая заявка #%s от %s", lead_id, user.id)
+    crm.submit(
+        build_lead_payload(
+            user_id=user.id,
+            username=user.username,
+            name=data["name"],
+            project_type=data["project_type"],
+            description=data["description"],
+            contact=data["contact"],
+            budget=data.get("budget"),
+        )
+    )
 
     try:
         await bot.send_message(

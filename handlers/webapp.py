@@ -18,6 +18,7 @@ from config import Config
 from database import Database
 from keyboards import inline as kb
 from utils.calculator import describe, estimate, format_rub, load_pricing, parse_request
+from utils.crm import CrmClient, build_lead_payload
 from utils.formatting import admin_lead_message
 from utils.validators import ValidationError
 
@@ -27,7 +28,12 @@ router = Router(name="webapp")
 
 @router.message(F.web_app_data)
 async def on_calculator(
-    message: Message, state: FSMContext, db: Database, bot: Bot, config: Config
+    message: Message,
+    state: FSMContext,
+    db: Database,
+    bot: Bot,
+    config: Config,
+    crm: CrmClient,
 ) -> None:
     try:
         req = parse_request(message.web_app_data.data)
@@ -49,6 +55,7 @@ async def on_calculator(
     }
     lead_id = await db.add_lead(user_id=user.id, username=user.username, **lead)
     logger.info("Заявка #%s из калькулятора от %s", lead_id, user.id)
+    crm.submit(build_lead_payload(user_id=user.id, username=user.username, **lead))
 
     try:
         await bot.send_message(
