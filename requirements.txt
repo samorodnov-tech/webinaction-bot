@@ -1,6 +1,7 @@
 aiogram>=3.13,<4
 aiosqlite>=0.20
 python-dotenv>=1.0
+anthropic>=2.17,<3
 
 # для разработки
 pytest>=8

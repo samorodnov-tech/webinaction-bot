@@ -22,6 +22,8 @@ class Config:
     webapp_url: str = ""  # https-адрес Mini App; пусто — кнопки калькулятора нет
     crm_url: str = ""  # адрес API CRM студии; пусто — заявки в CRM не отправляются
     crm_api_key: str = ""  # ключ приёма заявок CRM (LEADS_API_KEY на стороне CRM)
+    anthropic_api_key: str = ""  # ключ Claude API; пусто — ИИ-помощник выключен
+    ai_daily_limit: int = 20  # вопросов к помощнику на пользователя в сутки
 
 
 def load_config() -> Config:
@@ -52,6 +54,11 @@ def load_config() -> Config:
     if bool(crm_url) != bool(crm_api_key):
         raise ConfigError("Для отправки заявок в CRM нужны оба значения: CRM_URL и CRM_API_KEY.")
 
+    anthropic_api_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
+    limit_raw = os.getenv("AI_DAILY_LIMIT", "20").strip()
+    if not limit_raw.isdigit() or int(limit_raw) < 1:
+        raise ConfigError("AI_DAILY_LIMIT должен быть целым числом от 1.")
+
     return Config(
         bot_token=token,
         admin_id=int(admin_raw),
@@ -59,4 +66,6 @@ def load_config() -> Config:
         webapp_url=webapp_url,
         crm_url=crm_url,
         crm_api_key=crm_api_key,
+        anthropic_api_key=anthropic_api_key,
+        ai_daily_limit=int(limit_raw),
     )

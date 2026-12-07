@@ -17,6 +17,7 @@ from aiogram.types import BotCommand, BotCommandScopeChat, BotCommandScopeDefaul
 from config import BASE_DIR, Config, ConfigError, load_config
 from database import Database
 from handlers import get_routers
+from utils.assistant import AiAssistant
 from utils.crm import CrmClient
 
 logger = logging.getLogger(__name__)
@@ -36,11 +37,17 @@ def setup_logging() -> None:
 
 
 def create_dispatcher(
-    db: Database, config: Config, crm: Optional[CrmClient] = None
+    db: Database,
+    config: Config,
+    crm: Optional[CrmClient] = None,
+    assistant: Optional[AiAssistant] = None,
 ) -> Dispatcher:
-    # db, config и crm, переданные сюда, aiogram подставит в любой хендлер с такими аргументами
+    # db, config, crm и assistant aiogram подставит в любой хендлер с такими аргументами
     crm = crm or CrmClient(config.crm_url, config.crm_api_key)
-    dp = Dispatcher(storage=MemoryStorage(), db=db, config=config, crm=crm)
+    assistant = assistant or AiAssistant(
+        config.anthropic_api_key, daily_limit=config.ai_daily_limit
+    )
+    dp = Dispatcher(storage=MemoryStorage(), db=db, config=config, crm=crm, assistant=assistant)
     dp.include_routers(*get_routers())
     return dp
 
@@ -86,13 +93,16 @@ async def main() -> None:
 
     bot = create_bot(config)
     crm = CrmClient(config.crm_url, config.crm_api_key)
-    dp = create_dispatcher(db, config, crm)
+    assistant = AiAssistant(config.anthropic_api_key, daily_limit=config.ai_daily_limit)
+    dp = create_dispatcher(db, config, crm, assistant)
     try:
         me = await bot.get_me()  # заодно проверяем, что токен рабочий
         await set_commands(bot, config)
         logger.info("Бот @%s запущен", me.username)
         if crm.enabled:
             logger.info("Заявки дублируются в CRM: %s", crm.base_url)
+        if assistant.enabled:
+            logger.info("ИИ-помощник включён")
         await dp.start_polling(bot)
     except TelegramUnauthorizedError:
         logger.error(
@@ -102,6 +112,7 @@ async def main() -> None:
         sys.exit(1)
     finally:
         await crm.close()
+        await assistant.close()
         await bot.session.close()
 
 

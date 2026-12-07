@@ -15,6 +15,7 @@ from database import Database
 from keyboards import inline as kb
 from keyboards.callbacks import MenuCb
 from keyboards.reply import calculator_kb
+from utils.assistant import AiAssistant
 from utils.formatting import contacts_text, services_text
 from utils.media import get_photo, remember
 from utils.messaging import edit_or_send, image_preview
@@ -23,8 +24,11 @@ router = Router(name="menu")
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, state: FSMContext, db: Database, config: Config) -> None:
+async def cmd_start(
+    message: Message, state: FSMContext, db: Database, config: Config, assistant: AiAssistant
+) -> None:
     await state.clear()
+    assistant.forget(message.from_user.id)
     user = message.from_user
     await db.add_user(user.id, user.username, user.first_name)
     text = texts.WELCOME.format(name=escape(user.first_name or "друг"))
@@ -34,6 +38,8 @@ async def cmd_start(message: Message, state: FSMContext, db: Database, config: C
     calc_kb = calculator_kb(config.webapp_url)
     if calc_kb:
         text += "\n\n" + texts.CALC_HINT
+    if assistant.enabled:
+        text += "\n\n" + texts.ASSISTANT_HINT
     photo = get_photo(WELCOME_PHOTO)
     if photo is None:
         await message.answer(text, reply_markup=calc_kb)
