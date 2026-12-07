@@ -5,6 +5,7 @@ import asyncio
 import logging
 import sys
 from logging.handlers import RotatingFileHandler
+from typing import Optional
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
@@ -16,6 +17,7 @@ from aiogram.types import BotCommand, BotCommandScopeChat, BotCommandScopeDefaul
 from config import BASE_DIR, Config, ConfigError, load_config
 from database import Database
 from handlers import get_routers
+from utils.crm import CrmClient
 
 logger = logging.getLogger(__name__)
 
@@ -33,9 +35,12 @@ def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO, handlers=[file_handler, console])
 
 
-def create_dispatcher(db: Database, config: Config) -> Dispatcher:
-    # db и config, переданные сюда, aiogram подставит в любой хендлер с такими аргументами
-    dp = Dispatcher(storage=MemoryStorage(), db=db, config=config)
+def create_dispatcher(
+    db: Database, config: Config, crm: Optional[CrmClient] = None
+) -> Dispatcher:
+    # db, config и crm, переданные сюда, aiogram подставит в любой хендлер с такими аргументами
+    crm = crm or CrmClient(config.crm_url, config.crm_api_key)
+    dp = Dispatcher(storage=MemoryStorage(), db=db, config=config, crm=crm)
     dp.include_routers(*get_routers())
     return dp
 
@@ -80,11 +85,14 @@ async def main() -> None:
     await db.init()
 
     bot = create_bot(config)
-    dp = create_dispatcher(db, config)
+    crm = CrmClient(config.crm_url, config.crm_api_key)
+    dp = create_dispatcher(db, config, crm)
     try:
         me = await bot.get_me()  # заодно проверяем, что токен рабочий
         await set_commands(bot, config)
         logger.info("Бот @%s запущен", me.username)
+        if crm.enabled:
+            logger.info("Заявки дублируются в CRM: %s", crm.base_url)
         await dp.start_polling(bot)
     except TelegramUnauthorizedError:
         logger.error(
@@ -93,6 +101,7 @@ async def main() -> None:
         )
         sys.exit(1)
     finally:
+        await crm.close()
         await bot.session.close()
 
 
