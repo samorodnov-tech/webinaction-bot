@@ -89,7 +89,7 @@ def test_js_and_python_formulas_match():
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
     js = json.loads(out.stdout)
-    for (t, o, u), j in zip(CASES, js):
+    for (t, o, u), j in zip(CASES, js, strict=True):
         py = estimate(t, o, u)
         assert (j["priceMin"], j["priceMax"], j["weeksMin"], j["weeksMax"]) == (
             py.price_min, py.price_max, py.weeks_min, py.weeks_max

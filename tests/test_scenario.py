@@ -223,6 +223,29 @@ async def test_unknown_message_gets_menu_button(env):
     assert last.reply_markup.inline_keyboard[0][0].callback_data == MenuCb(action="home").pack()
 
 
+async def test_free_text_goes_to_ai_assistant_when_enabled(env):
+    from tests.test_assistant import FakeClient
+    from utils.assistant import AiAssistant
+
+    session, send_text, press, state_of = env
+    client = FakeClient()
+    session.dp["assistant"] = AiAssistant(client=client)
+
+    await send_text("/start")
+    assert any("ИИ-помощник" in (t or "") for t in session.sent_texts(100))
+
+    await send_text("Сколько стоит лендинг?")
+    last = [r for r in session.requests if isinstance(r, SendMessage)][-1]
+    assert last.text == "Лендинг стоит 25–45 тыс. ₽."
+    assert last.parse_mode is None  # ответ модели не парсится как HTML
+    assert last.reply_markup.inline_keyboard[0][0].callback_data == MenuCb(action="lead").pack()
+
+    await press(MenuCb(action="lead"))
+    await send_text("Никита")  # внутри формы заявки текст — это ответ на шаг, а не вопрос
+    assert await state_of() == LeadForm.project_type.state
+    assert len(client.calls) == 1
+
+
 async def test_broadcast_survives_blocked_user(env, db):
     session, *_ = env
     for uid in (1, 2, 3):

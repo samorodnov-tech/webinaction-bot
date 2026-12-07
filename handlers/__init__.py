@@ -6,13 +6,14 @@
 2. admin     — админ-команды (роутер сам отсекает не-админов)
 3. lead_form — шаги формы заявки
 4. portfolio, faq
-5. fallback  — всё остальное + обработчик ошибок (обязательно последним)
+5. assistant — свободный текст вне формы → ИИ-помощник (если он включён)
+6. fallback  — всё остальное + обработчик ошибок (обязательно последним)
 """
 from typing import List
 
 from aiogram import Router
 
-from handlers import admin, fallback, faq, lead_form, menu, portfolio, webapp
+from handlers import admin, assistant, fallback, faq, lead_form, menu, portfolio, webapp
 
 
 def get_routers() -> List[Router]:
@@ -23,5 +24,6 @@ def get_routers() -> List[Router]:
         lead_form.router,
         portfolio.router,
         faq.router,
+        assistant.router,
         fallback.router,
     ]
