@@ -1,6 +1,6 @@
 # WEB IN ACTION — Telegram-бот студии с Mini App
 
-[![CI](https://github.com/samorodnovan-tech/webinaction-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/samorodnovan-tech/webinaction-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/samorodnov-tech/webinaction-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/samorodnov-tech/webinaction-bot/actions/workflows/ci.yml)
 
 Telegram-бот студии веб-разработки: услуги, кейсы с листанием, FAQ, контакты и пошаговая форма заявки.
 Внутри — Mini App с калькулятором стоимости и витриной кейсов, а на вопросы клиентов отвечает
@@ -23,7 +23,7 @@ Mini App на чистом JavaScript (Telegram WebApp API) · pytest, ruff · G
 - **Контент отдельно от логики.** Услуги, кейсы, FAQ и контакты лежат в `content.py`;
   кейсы для Mini App экспортируются скриптом, а тест упадёт, если экспорт забыли обновить.
 - **Аккуратная рассылка.** Учитывает лимиты Telegram, а заблокировавших бота помечает и дальше пропускает.
-- **Заявки уходят в CRM.** Каждая заявка дублируется в [CRM студии](https://github.com/samorodnovan-tech/crm)
+- **Заявки уходят в CRM.** Каждая заявка дублируется в [CRM студии](https://github.com/samorodnov-tech/crm)
   в фоне: клиент получает ответ сразу, бот ждёт, пока бесплатный сервер CRM проснётся, и повторяет
   попытку. Если CRM недоступна, заявка не теряется: она уже в SQLite и у админа в личке.
 - **ИИ-помощник на Claude API.** Отвечает на вопросы клиента об услугах, ценах и сроках и подводит
